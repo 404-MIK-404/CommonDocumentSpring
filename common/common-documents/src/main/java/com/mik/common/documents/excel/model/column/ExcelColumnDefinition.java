@@ -8,6 +8,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 
 /**
  * Данные о колонке
@@ -31,9 +34,14 @@ public class ExcelColumnDefinition {
     @Builder.Default
     private String path = "";
 
-    private ExcelGroupColumnDefinition groups;
+    //private ExcelGroupColumnDefinition groups;
+
+    @Builder.Default
+    private List<ExcelColumnDefinition> children = new ArrayList<>();
 
     private ExcelTypeTotal total;
+
+    private boolean isGroupingColumn;
 
     /*
 

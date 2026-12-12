@@ -20,11 +20,9 @@ public class DocumentConfiguration {
 
     protected Map<Class<?>, List<?>> data;
 
-    protected List<List<?>> values;
+    protected List<TableTypedList<?>> tableTypes;
 
-    /**
-     * Имена sheet-s из workbook-а
-     */
+    /** Имена sheet-s из workbook-а */
     @Builder.Default
     protected List<String> workbookNames = new ArrayList<>();
 

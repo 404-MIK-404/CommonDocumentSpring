@@ -10,6 +10,7 @@ import com.mik.common.documents.exceptions.runtime.DocumentRuntimeException;
 import com.mik.common.documents.shared.facade.DocumentFacade;
 import com.mik.common.documents.shared.model.DocumentConfiguration;
 import com.mik.common.documents.shared.model.FileExport;
+import com.mik.common.documents.shared.model.TableTypedList;
 import lombok.AllArgsConstructor;
 import org.apache.commons.compress.utils.IOUtils;
 import org.apache.poi.ss.usermodel.Row;
@@ -45,10 +46,11 @@ public class DocumentExcelFacade implements DocumentFacade<DocumentExcelConfigur
     @Override
     public FileExport exportTo(InputStream file, DocumentConfiguration configuration) {
         //ExcelExportContext context = factory.createExportContext(configuration);
-        List<List<?>> values = configuration.getValues();
+        //List<List<?>> values = configuration.getValues();
+        List<TableTypedList<?>> tables = configuration.getTableTypes();
         try (Workbook workbook = WorkbookFactory.create(file)) {
             workbook.setMissingCellPolicy(Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
-            List<ExcelTableDefinition> tables = service.buildExcelStructureDefinition(values);
+            List<ExcelTableDefinition> tableDefinitions = service.buildExcelStructureDefinition(tables);
 
             //buildMetadata(context);
 
