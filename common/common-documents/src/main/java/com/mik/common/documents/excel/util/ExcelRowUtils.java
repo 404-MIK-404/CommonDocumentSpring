@@ -82,4 +82,12 @@ public class ExcelRowUtils {
         }
     }
 
+    public void forEachRow(Sheet sheet, Consumer<Row> consumer) {
+        for (int i = 0; i < sheet.getLastRowNum(); i++) {
+            Row row = sheet.getRow(i);
+            if (row == null || row.getLastCellNum() < 0) continue;
+            consumer.accept(row);
+        }
+    }
+
 }

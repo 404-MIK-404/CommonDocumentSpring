@@ -24,8 +24,10 @@ public enum ExcelSectionRender {
         return null;
     }
 
+    /*
     public boolean isPropertySectionRender() {
         return this == ExcelSectionRender.PROPERTIES;
     }
+    */
 
 }

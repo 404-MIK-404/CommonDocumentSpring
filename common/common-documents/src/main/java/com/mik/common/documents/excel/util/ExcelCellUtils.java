@@ -30,6 +30,20 @@ public class ExcelCellUtils {
         sheet.addMergedRegion(range);
     }
 
+    public void merge(Sheet sheet, int r1, int r2, int c1, int c2) {
+        if (r1 == r2 && c1 == c2) return;
+        //String key = r1 + ":" + r2 + ":" + c1 + ":" + c2;
+        for (int r = r1; r <= r2; r++) {
+            Row row = ExcelRowUtils.createRowByIndex(sheet, r);
+            for (int c = c1; c <= c2; c++) {
+                Cell ccc = ExcelCellUtils.createCellByRow(row, c);
+                //ccc.setCellStyle(style);
+            }
+        }
+        CellRangeAddress range = new CellRangeAddress(r1, r2, c1, c2);
+        sheet.addMergedRegion(range);
+    }
+
 
     public void mergeCell(CellStyle style, Sheet sheet, int indexRowFrom, int indexRowTo, int indexColFrom, int indexColTo) {
         if (indexRowFrom == indexRowTo && indexColFrom == indexColTo) return;
@@ -102,13 +116,26 @@ public class ExcelCellUtils {
     // Добавлен try-catch для избежания проблем с поломкой верстки XML
     public String cellValueToString(Cell cell) {
         if (cell == null) return "";
-
         try {
             DataFormatter formatter = new DataFormatter();
             return formatter.formatCellValue(cell);
         } catch (Exception e) {
             return "";
         }
+    }
+
+    public String getCellValue(Cell cell) {
+        if (Objects.isNull(cell)) return "";
+        try {
+            return cell.getStringCellValue();
+        } catch (Exception ex) {
+            return "";
+        }
+    }
+
+    public void setCellValue(Cell cell, String value) {
+        if (Objects.isNull(cell) || Objects.isNull(value)) return;
+        cell.setCellValue(value);
     }
 
     public void forEachReverse(Row row, Consumer<Cell> consumer) {

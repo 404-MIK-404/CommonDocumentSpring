@@ -1,5 +1,6 @@
 package com.mik.common.config;
 
+import com.mik.common.documents.excel.mapper.ExcelCellMapper;
 import com.mik.common.documents.excel.model.enums.ExcelTypeColumn;
 import com.mik.common.documents.excel.binding.ExcelAnnotationBinding;
 import com.mik.common.documents.excel.mapper.ExcelExportCellMapper;
@@ -33,10 +34,19 @@ public class BeanConfiguration {
     }
 
 
+    /*
     @Bean
     @Lazy(false)
     public Map<Class<?>, ExcelExportCellMapper> excelExportCellMapperMap(List<ExcelExportCellMapper> listCellMapper) {
         return listCellMapper.stream().collect(Collectors.toMap(ExcelExportCellMapper::getTypeCellMapper,Function.identity()));
+    }
+
+     */
+
+    @Bean
+    @Lazy(false)
+    public Map<Class<?>, ExcelCellMapper<?>> excelCellMapperMap(List<ExcelCellMapper<?>> mappers) {
+        return mappers.stream().collect(Collectors.toMap(ExcelCellMapper::getTypeMapper,Function.identity()));
     }
 
     @Bean

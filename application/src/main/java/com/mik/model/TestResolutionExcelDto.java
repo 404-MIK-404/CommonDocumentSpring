@@ -8,6 +8,8 @@ import com.mik.common.documents.excel.annotation.column.style.ExcelColumnStyle;
 import com.mik.common.documents.excel.annotation.style.ExcelStyleCell;
 import com.mik.common.documents.excel.annotation.table.ExcelGroupTableTotal;
 import com.mik.common.documents.excel.annotation.table.ExcelTable;
+import com.mik.common.documents.excel.annotation.table.ExcelTableGroupTotal;
+import com.mik.common.documents.excel.annotation.table.ExcelTableTotal;
 import com.mik.common.documents.excel.model.enums.ExcelTypeColumn;
 import lombok.Builder;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
@@ -16,10 +18,10 @@ import org.apache.poi.ss.usermodel.VerticalAlignment;
 @Builder
 @ExcelTable(
         id = "zaivbp_resolution",
-        totalspan = 1,
-        grandTotals = {
-                @ExcelGroupTableTotal(title = "x", field = {})
-        }
+        total = @ExcelTableTotal(
+                totalspan = 1,
+                name = "Тестовые ИТОГИ !"
+        )
 )
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record TestResolutionExcelDto(

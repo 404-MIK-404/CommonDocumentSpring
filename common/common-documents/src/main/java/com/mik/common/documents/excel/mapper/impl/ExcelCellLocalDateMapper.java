@@ -1,21 +1,20 @@
 package com.mik.common.documents.excel.mapper.impl;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.mik.common.documents.excel.ExcelJsonDataExtraction;
+import com.mik.common.documents.excel.mapper.ExcelCellMapper;
 import com.mik.common.documents.excel.mapper.ExcelExportCellMapper;
 import com.mik.common.documents.excel.model.column.ExcelColumnDefinition;
-import com.mik.common.documents.excel.util.ExcelCellStyleUtils;
-import com.mik.common.documents.excel.util.ExcelCellUtils;
 import lombok.AllArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
-import java.util.Objects;
 
 @Component
 @AllArgsConstructor
-public class LocalDateExcelCellMapper implements ExcelExportCellMapper<LocalDate> {
+public class ExcelCellLocalDateMapper extends ExcelCellMapper<LocalDate> {
 
     @Override
     public void writeToCell(Cell cell, LocalDate value, ExcelColumnDefinition column) {
@@ -99,7 +98,14 @@ public class LocalDateExcelCellMapper implements ExcelExportCellMapper<LocalDate
     }
 
     @Override
-    public Class<LocalDate> getTypeCellMapper() {
+    public Class<LocalDate> getTypeMapper() {
         return LocalDate.class;
     }
+
+    @Override
+    public LocalDate extract(JsonNode value) {
+        return null;
+    }
+
+
 }

@@ -5,6 +5,8 @@ import com.mik.common.documents.excel.model.enums.ExcelMode;
 import com.mik.common.documents.excel.model.column.ExcelColumnDefinition;
 import com.mik.common.documents.excel.model.total.ExcelGrandTotalDefinition;
 import com.mik.common.documents.excel.model.total.ExcelGroupTotalDefinition;
+import com.mik.common.documents.excel.model.total.ExcelTableGroupTotalDefinition;
+import com.mik.common.documents.excel.model.total.ExcelTableTotalDefinition;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -33,11 +35,16 @@ public class ExcelTableDefinition {
     @Builder.Default
     private List<ExcelColumnDefinition> columns = new ArrayList<>();
 
-    @Builder.Default
-    private List<ExcelGrandTotalDefinition> grandTotals = new ArrayList<>();
+    private ExcelTableTotalDefinition total;
 
     @Builder.Default
-    private List<ExcelGroupTotalDefinition> groupTotals = new ArrayList<>();
+    private List<ExcelTableGroupTotalDefinition> totalGroups = new ArrayList<>();
+
+    //@Builder.Default
+    //private List<ExcelGrandTotalDefinition> grandTotals = new ArrayList<>();
+
+    //@Builder.Default
+    //private List<ExcelGroupTotalDefinition> groupTotals = new ArrayList<>();
 
     private int totalspan;
 

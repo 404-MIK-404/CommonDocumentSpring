@@ -8,6 +8,16 @@ public interface ExcelRender {
 
     void render(ExcelRenderContext context, Cell cell);
 
+    default String[] toArgs(final String command) {
+        return command.trim().replace("{{","").replace("}}", "").split("::");
+    }
+
+    default String findKey(final String command, final int index) {
+        String[] args = toArgs(command);
+        //if (args.length != 2) return null;
+        return args[index];
+    }
+
     ExcelSectionRender getType();
 
 }

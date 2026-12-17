@@ -2,17 +2,20 @@ package com.mik.common.documents.excel.render.impl;
 
 import com.mik.common.documents.excel.model.context.ExcelRenderContext;
 import com.mik.common.documents.excel.model.enums.ExcelSectionRender;
+import com.mik.common.documents.excel.model.table.ExcelTableDefinition;
 import com.mik.common.documents.excel.registry.ExcelCellMapperRegistry;
 import com.mik.common.documents.excel.render.ExcelRender;
 import lombok.AllArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
+
 @Component
 @AllArgsConstructor
 public class ExcelTableDataRender implements ExcelRender {
 
-    private final ExcelCellMapperRegistry cellMapperRegistry;
+    private final ExcelCellMapperRegistry registry;
 
     /*
     * RenderDataContext renderContext = new RenderDataContext(
@@ -28,6 +31,12 @@ public class ExcelTableDataRender implements ExcelRender {
 
     @Override
     public void render(ExcelRenderContext context, Cell cell) {
+        String command = context.getCommand();
+        String key = findKey(command, 2);
+        if (Objects.isNull(key) || Objects.isNull(context.getTables().get(key))) return;
+        ExcelTableDefinition table = context.getTables().get(key);
+        boolean isHaveGroupTotal = table.getTotalGroups().isEmpty();
+
         /*
         Row row = cell.getRow();
         Sheet sheet = cell.getSheet();

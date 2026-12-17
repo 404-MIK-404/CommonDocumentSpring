@@ -10,7 +10,7 @@ import java.lang.annotation.Target;
 
 /**
  *
- * Аннотация для описание правил итоговых значений при группировки данных в рамках таблицы Excel
+ * Аннотация для описания правил итоговых значений при группировке данных в рамках таблицы Excel
  *
  * @see Target
  * @see Retention
@@ -21,7 +21,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ExcelMarkerTableColumnGroupRule {
 
-    /** поле **/
+    /** Поле класса **/
     String field();
 
     /** Итоговое значение **/

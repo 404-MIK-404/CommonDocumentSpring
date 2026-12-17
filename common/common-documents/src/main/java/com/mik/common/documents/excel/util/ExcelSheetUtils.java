@@ -5,6 +5,8 @@ import org.apache.poi.ss.usermodel.*;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 @UtilityClass
 public class ExcelSheetUtils {
@@ -66,6 +68,10 @@ public class ExcelSheetUtils {
         }
 
         return targetSheet;
+    }
+
+    public Stream<Sheet> stream(Iterable<Sheet> sheets) {
+        return StreamSupport.stream(sheets.spliterator(), false);
     }
 
     private void copyCellValue(Cell source, Cell target) {

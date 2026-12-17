@@ -1,20 +1,17 @@
 package com.mik.common.documents.excel.mapper.impl;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.mik.common.documents.excel.mapper.ExcelCellMapper;
 import com.mik.common.documents.excel.mapper.ExcelExportCellMapper;
 import com.mik.common.documents.excel.model.column.ExcelColumnDefinition;
-import com.mik.common.documents.excel.util.ExcelCellStyleUtils;
-import com.mik.common.documents.excel.util.ExcelCellUtils;
 import lombok.AllArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.stereotype.Component;
-
-import java.util.Objects;
 
 @Component
 @AllArgsConstructor
-public class StringExcelCellMapper implements ExcelExportCellMapper<String> {
+public class ExcelCellStringMapper extends ExcelCellMapper<String> {
 
     @Override
     public void writeToCell(Cell cell, String value, ExcelColumnDefinition column) {
@@ -81,8 +78,14 @@ public class StringExcelCellMapper implements ExcelExportCellMapper<String> {
     }
 
     @Override
-    public Class<String> getTypeCellMapper() {
+    public Class<String> getTypeMapper() {
         return String.class;
     }
 
+    @Override
+    public String extract(JsonNode value) {
+        return value != null && !value.isNull()
+                ? value.textValue()
+                : "";
+    }
 }

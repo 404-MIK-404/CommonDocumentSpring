@@ -1,33 +1,24 @@
 package com.mik.common.documents.excel.mapper.impl;
 
-import com.mik.common.documents.excel.mapper.ExcelExportCellMapper;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.mik.common.documents.excel.mapper.ExcelCellMapper;
 import com.mik.common.documents.excel.model.column.ExcelColumnDefinition;
-import com.mik.common.documents.excel.util.ExcelCellStyleUtils;
-import com.mik.common.documents.excel.util.ExcelCellUtils;
-import com.mik.common.documents.util.DocumentReflectionUtils;
 import lombok.AllArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.util.Objects;
-
-/**
- * Будет в будущем удалён, замените type на Number.class
- */
 @Component
 @AllArgsConstructor
-public class BigDecimalExcelCellMapper implements ExcelExportCellMapper<BigDecimal> {
+public class ExcelCellNumericMapper extends ExcelCellMapper<Number> {
 
     @Override
-    public void writeToCell(Cell cell, BigDecimal value, ExcelColumnDefinition column) {
+    public void writeToCell(Cell cell, Number value, ExcelColumnDefinition column) {
         /*
         if (Objects.isNull(cell) || Objects.isNull(column) || !DocumentReflectionUtils.isNumberClass(value.getClass())) return;
         Workbook workbook = cell.getSheet().getWorkbook();
         boolean isDecimal = column.isDecimal();
-        if (DocumentReflectionUtils.isIntegralNumberClass(column.getType())) {
+        if (DocumentReflectionUtils.isIntegralNumberClass(value.getClass())) {
             cell.setCellValue(value.longValue());
         } else {
             var res = isDecimal ? value.doubleValue() : value.longValue();
@@ -47,13 +38,14 @@ public class BigDecimalExcelCellMapper implements ExcelExportCellMapper<BigDecim
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+
         cell.setCellStyle(newStyle);
 
          */
     }
 
     @Override
-    public void writeToCell(Cell cell, BigDecimal value, ExcelColumnDefinition column, CellStyle baseStyle) {
+    public void writeToCell(Cell cell, Number value, ExcelColumnDefinition column, CellStyle baseStyle) {
         /*
         if (Objects.isNull(cell) || Objects.isNull(column) || !DocumentReflectionUtils.isNumberClass(value.getClass())) return;
         Workbook workbook = cell.getSheet().getWorkbook();
@@ -83,22 +75,25 @@ public class BigDecimalExcelCellMapper implements ExcelExportCellMapper<BigDecim
     }
 
     @Override
-    public void writeToCell(Cell cell, BigDecimal value) {
-        /*
-        if (ExcelCellUtils.isCellAndValueIsNull(cell, value)) return;
-        cell.setCellValue(value.toString());
-
-         */
+    public void writeToCell(Cell cell, Number value) {
+        //if (ExcelCellUtils.isCellAndValueIsNull(cell, value)) return;
+        //cell.setCellValue(value.toString());
     }
 
     @Override
-    public BigDecimal readFromCell(Cell cell) {
-        return new BigDecimal(cell.getStringCellValue());
+    public Number readFromCell(Cell cell) {
+        return cell.getNumericCellValue();
     }
 
     @Override
-    public Class<BigDecimal> getTypeCellMapper() {
-        return BigDecimal.class;
+    public Class<Number> getTypeMapper() {
+        return Number.class;
     }
 
+    @Override
+    public Number extract(JsonNode value) {
+        return value != null && !value.isNull()
+                ? value.decimalValue()
+                : 0;
+    }
 }
