@@ -6,15 +6,16 @@ import org.apache.poi.ss.usermodel.Cell;
 
 public interface ExcelRender {
 
+    void buildRender(ExcelRenderContext context, Cell cell);
+
     void render(ExcelRenderContext context, Cell cell);
 
     default String[] toArgs(final String command) {
-        return command.trim().replace("{{","").replace("}}", "").split("::");
+        return command.trim().replace("{{","").replace("}}", "").split(":{1,2}");
     }
 
     default String findKey(final String command, final int index) {
         String[] args = toArgs(command);
-        //if (args.length != 2) return null;
         return args[index];
     }
 

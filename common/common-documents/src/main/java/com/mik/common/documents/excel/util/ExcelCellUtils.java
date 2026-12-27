@@ -32,12 +32,23 @@ public class ExcelCellUtils {
 
     public void merge(Sheet sheet, int r1, int r2, int c1, int c2) {
         if (r1 == r2 && c1 == c2) return;
-        //String key = r1 + ":" + r2 + ":" + c1 + ":" + c2;
+        for (int r = r1; r <= r2; r++) {
+            Row row = ExcelRowUtils.createRowByIndex(sheet, r);
+            for (int c = c1; c <= c2; c++) {
+                ExcelCellUtils.createCellByRow(row, c);
+            }
+        }
+        CellRangeAddress range = new CellRangeAddress(r1, r2, c1, c2);
+        sheet.addMergedRegion(range);
+    }
+
+    public void merge(Sheet sheet, CellStyle style,  int r1, int r2, int c1, int c2) {
+        if (r1 == r2 && c1 == c2) return;
         for (int r = r1; r <= r2; r++) {
             Row row = ExcelRowUtils.createRowByIndex(sheet, r);
             for (int c = c1; c <= c2; c++) {
                 Cell ccc = ExcelCellUtils.createCellByRow(row, c);
-                //ccc.setCellStyle(style);
+                ccc.setCellStyle(style);
             }
         }
         CellRangeAddress range = new CellRangeAddress(r1, r2, c1, c2);

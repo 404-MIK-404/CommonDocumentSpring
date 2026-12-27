@@ -6,7 +6,6 @@ import com.mik.common.documents.excel.annotation.column.ExcelColumn;
 import com.mik.common.documents.excel.annotation.column.ExcelGroupColumn;
 import com.mik.common.documents.excel.annotation.column.style.ExcelColumnStyle;
 import com.mik.common.documents.excel.annotation.style.ExcelStyleCell;
-import com.mik.common.documents.excel.annotation.table.ExcelGroupTableTotal;
 import com.mik.common.documents.excel.annotation.table.ExcelTable;
 import com.mik.common.documents.excel.annotation.table.ExcelTableGroupTotal;
 import com.mik.common.documents.excel.annotation.table.ExcelTableTotal;
@@ -20,8 +19,18 @@ import org.apache.poi.ss.usermodel.VerticalAlignment;
         id = "zaivbp_resolution",
         total = @ExcelTableTotal(
                 totalspan = 1,
-                name = "Тестовые ИТОГИ !"
-        )
+                name = "Итоги: "
+        ),
+        groups = {
+                @ExcelTableGroupTotal(
+                        field = "name",
+                        name = "Итоги по названию: "
+                ),
+                @ExcelTableGroupTotal(
+                        field = "kbk",
+                        name = "Итоги по КБК: "
+                ),
+        }
 )
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record TestResolutionExcelDto(

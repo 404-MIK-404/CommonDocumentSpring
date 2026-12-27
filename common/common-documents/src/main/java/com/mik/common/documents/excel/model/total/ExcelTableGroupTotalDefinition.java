@@ -1,6 +1,7 @@
 package com.mik.common.documents.excel.model.total;
 
 
+import com.mik.common.documents.excel.model.enums.ExcelTypeTotal;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,6 +20,8 @@ public class ExcelTableGroupTotalDefinition {
     private String field;
 
     private String name;
+
+    private ExcelTypeTotal total;
 
     @Builder.Default
     private List<ExcelRuleTotalDefinition> rules = new ArrayList<>();

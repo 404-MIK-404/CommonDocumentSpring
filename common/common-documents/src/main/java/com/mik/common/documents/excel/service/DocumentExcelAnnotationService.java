@@ -70,7 +70,7 @@ public class DocumentExcelAnnotationService {
                 Class<? extends Annotation> type = annotation.annotationType();
                 ExcelAnnotationProcessor<ColumnContext> processor = processors.get(type);
                 if (processor == null) continue;
-                ColumnContext context = factory.onCreateColumnContext(annotation,null, table.getData(), field);
+                ColumnContext context = factory.onCreateColumnContext(annotation,null, table.getData(), field, null);
                 processor.process(columns,context);
             }
         }
@@ -128,7 +128,7 @@ public class DocumentExcelAnnotationService {
                 Class<? extends Annotation> type = annotation.annotationType();
                 ExcelAnnotationProcessor<ColumnContext> processor = processors.get(type);
                 if (processor == null) continue;
-                ColumnContext context = factory.onCreateColumnContext(annotation,column, data, field);
+                ColumnContext context = factory.onCreateColumnContext(annotation,column, data, field, column.getPath());
                 processor.process(children,context);
             }
         }

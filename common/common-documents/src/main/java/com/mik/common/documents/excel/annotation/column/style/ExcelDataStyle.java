@@ -1,6 +1,7 @@
 package com.mik.common.documents.excel.annotation.column.style;
 
 import com.mik.common.documents.excel.annotation.style.ExcelColorCell;
+import com.mik.common.documents.excel.annotation.style.ExcelFormatCell;
 import com.mik.common.documents.excel.annotation.style.ExcelStyleCell;
 
 import java.lang.annotation.ElementType;
@@ -12,8 +13,9 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ExcelDataStyle {
 
+    ExcelFormatCell format() default @ExcelFormatCell();
 
-    ExcelStyleCell style() default @ExcelStyleCell();
+    ExcelStyleCell[] style() default {}; //@ExcelStyleCell();
 
     ExcelColorCell color() default @ExcelColorCell();
 

@@ -39,7 +39,9 @@ public class ExcelColumnDefinition {
     @Builder.Default
     private List<ExcelColumnDefinition> children = new ArrayList<>();
 
-    private ExcelTypeTotal total;
+    private ExcelColumnTotalDefinition total;
+
+    //private ExcelTypeTotal total;
 
     private boolean isGroupingColumn;
 

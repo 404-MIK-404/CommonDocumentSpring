@@ -18,26 +18,24 @@ public class ExcelPropertiesRender implements ExcelRender {
     private final ExcelCellStringMapper mapper;
 
     @Override
+    public void buildRender(ExcelRenderContext context, Cell cell) {
+
+    }
+
+    @Override
     public void render(ExcelRenderContext context, Cell cell) {
+        /*
         Map<String, Object> properties = context.getProperties();
         String command = context.getCommand();
         String key = findKey(command, 1);
         if (Objects.isNull(key)) {
-            mapper.writeToCell(cell, "");
+            mapper.write(cell, "");
             return;
         }
         String property = String.valueOf(properties.get(key));
-        String value = mapper.readFromCell(cell);
+        String value = mapper.read(cell);
         property = value.replace(command,property);
-        mapper.writeToCell(cell,property);
-        /*
-        Map<String, Object> properties = context.getProperties();
-        String key = context.getKey();
-        String cellValue = mapper.readFromCell(cell);
-        String command = context.getCommand();
-        String value = String.valueOf(properties.get(key));
-        value = cellValue.replace(command,value);
-        mapper.writeToCell(cell,value);
+        mapper.write(cell, property);
 
          */
     }

@@ -34,33 +34,6 @@ public class ExcelColumnFieldBinding implements ExcelAnnotationBinding {
 
     @Override
     public List<ExcelColumnDefinition> apply(ExcelAnnotationContext context) {
-        /*
-        Field field = context.getField();
-        ExcelMarkerTableColumn annotation =
-                (ExcelMarkerTableColumn) context.getAnnotation();
-
-        if (!DocumentReflectionUtils.isSimpleClass(field.getType())) {
-            return Collections.emptyList();
-        }
-
-        String path = buildPath(context.getParentPath(), field);
-
-        ExcelColumnDefinition column = ExcelColumnDefinition.builder()
-                                                            .name(annotation.name())
-                                                            .type(annotation.cell().type())
-                                                            .defaultValue(annotation.cell().defaultValue())
-                                                            .span(annotation.span())
-                                                            .pathField(path)
-                                                            .styleColumn(annotation.columnStyle())
-                                                            .styleData(annotation.dataStyle())
-                                                            .decimal(annotation.decimal())
-                                                            .children(new ArrayList<>())
-                                                            .totalBindingType(annotation.total())
-                                                            .build();
-
-        return List.of(column);
-
-         */
         return null;
     }
 
@@ -71,13 +44,13 @@ public class ExcelColumnFieldBinding implements ExcelAnnotationBinding {
         ExcelColumnStyle columnStyle = field.getAnnotation(ExcelColumnStyle.class);
         ExcelDataStyle dataStyle = field.getAnnotation(ExcelDataStyle.class);
         if (!DocumentReflectionUtils.isSimpleClass(field.getType())) return;
-        //ExcelColumnDefinition column = context.column();
-        //String path = DocumentExcelAnnotationUtil.buildPathField(column, field);
+        String path = DocumentExcelAnnotationUtil.buildPathField(context.path(), field);
         ExcelColumnStyleDefinition columnStyleDefinition = factory.onCreateColumnStyle(columnStyle);
         ExcelDataStyleDefinition dataStyleDefinition = factory.onCreateDataStyle(dataStyle);
         ExcelColumnDefinition columnRes = factory.onCreateColumnDefinition(
                 columnAnnotation, field.getName(), columnStyleDefinition,dataStyleDefinition
         );
+        columnRes.setPath(path);
         columns.add(columnRes);
     }
 

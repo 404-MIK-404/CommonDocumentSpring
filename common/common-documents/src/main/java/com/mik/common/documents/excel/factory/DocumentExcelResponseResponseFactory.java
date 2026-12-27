@@ -19,7 +19,8 @@ public class DocumentExcelResponseResponseFactory implements DocumentResponseFac
     @Override
     public ResponseEntity<byte[]> createResponseEntity(FileExport fileExport) {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
-                                          "attachment; filename=\"report.xlsx\"; filename*=UTF-8''" + URLEncoder.encode(fileExport.name(), StandardCharsets.UTF_8)
+                                          "attachment; filename=\"report.xlsx\"; filename*=UTF-8''"
+                        //+ URLEncoder.encode(fileExport.name(), StandardCharsets.UTF_8)
                              )
                              .contentType(DocumentMediaTypes.APPLICATION_XLSX)
                              .contentLength(fileExport.resource().length)

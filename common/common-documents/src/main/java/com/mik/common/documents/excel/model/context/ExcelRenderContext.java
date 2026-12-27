@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Workbook;
 
 
 import java.util.List;
@@ -23,6 +25,8 @@ public class ExcelRenderContext {
     //private List<ExcelTableDefinition> table;
 
     private Map<String, ExcelTableDefinition> tables;
+
+    private CellStyle style;
 
     private String command;
 

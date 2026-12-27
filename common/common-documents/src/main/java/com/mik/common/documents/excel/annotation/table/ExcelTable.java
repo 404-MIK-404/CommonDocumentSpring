@@ -26,22 +26,10 @@ public @interface ExcelTable {
     /** ID таблицы **/
     String id() default "";
 
+    int data_width() default -1;
+
     ExcelTableTotal total() default @ExcelTableTotal;
 
     ExcelTableGroupTotal[] groups() default {};
-
-    /** Количество колонок, занимаемых ячейкой. */
-    //int totalspan() default 0;
-
-    /** Аннотация, которая описывает как группировать данные для таблицы Excel  **/
-    //ExcelGroupTableTotal[] groupTotals() default {};
-
-    /**
-     * Аннотация, которая описывает какие итоговые значения ставить для таблицы Excel
-     * @TODO Переработать этот параметр !
-     * **/
-   // ExcelGroupTableTotal[] grandTotals() default {};
-
-
 
 }

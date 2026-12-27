@@ -15,7 +15,7 @@ public @interface ExcelColumnStyle {
     /** Ширина ячейки. */
     float width() default -1.0f;
 
-    ExcelStyleCell style() default @ExcelStyleCell();
+    ExcelStyleCell[] style() default {}; //@ExcelStyleCell();
 
     ExcelColorCell color() default @ExcelColorCell();
 

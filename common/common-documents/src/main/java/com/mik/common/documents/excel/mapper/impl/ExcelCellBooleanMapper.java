@@ -2,76 +2,56 @@ package com.mik.common.documents.excel.mapper.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.mik.common.documents.excel.mapper.ExcelCellMapper;
-import com.mik.common.documents.excel.model.column.ExcelColumnDefinition;
+import com.mik.common.documents.excel.model.column.style.ExcelColumnStyleDefinition;
+import com.mik.common.documents.excel.model.column.style.ExcelDataStyleDefinition;
+import com.mik.common.documents.excel.model.column.style.ExcelTotalStyleDefinition;
+import com.mik.common.documents.excel.util.ExcelCellUtils;
 import lombok.AllArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellStyle;
 import org.springframework.stereotype.Component;
+
+import java.util.Objects;
 
 @Component
 @AllArgsConstructor
 public class ExcelCellBooleanMapper extends ExcelCellMapper<Boolean> {
 
     @Override
-    public void writeToCell(Cell cell, Boolean value, ExcelColumnDefinition column) {
-        /*
-        if (Objects.isNull(cell)) return;
-        cell.setCellValue(value);
-        Workbook workbook = cell.getSheet().getWorkbook();
-        CellStyle style = cell.getCellStyle();
-        CellStyle newStyle = workbook.createCellStyle();
-        newStyle.cloneStyleFrom(style);
-        if (!Objects.isNull(column)) {
-            try {
-                if (!Objects.isNull(column.getStyleColumn())) {
-                    ExcelCellStyleUtils.applyConfigStyle(workbook,cell,newStyle, column.getStyleColumn());
-                }
-                if (!Objects.isNull(column.getStyleData())) {
-                    ExcelCellStyleUtils.applyConfigStyle(workbook,cell,newStyle,column.getStyleData());
-                }
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-        }
-        cell.setCellStyle(newStyle);
-
-         */
-    }
-
-    @Override
-    public void writeToCell(Cell cell, Boolean value, ExcelColumnDefinition column, CellStyle baseStyle) {
-        /*
+    public void write(Cell cell, Boolean value) {
         if (ExcelCellUtils.isCellAndValueIsNull(cell, value)) return;
-
         cell.setCellValue(value);
-        Workbook workbook = cell.getSheet().getWorkbook();
-        CellStyle newStyle = workbook.createCellStyle();
-        newStyle.cloneStyleFrom(baseStyle);
+    }
 
-        if (column != null) {
-            try {
-                if (!Objects.isNull(column.getStyleColumn())) {
-                    ExcelCellStyleUtils.applyConfigStyle(workbook,cell,newStyle, column.getStyleColumn());
-                }
-                if (!Objects.isNull(column.getStyleData())) {
-                    ExcelCellStyleUtils.applyConfigStyle(workbook,cell,newStyle,column.getStyleData());
-                }
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
+    @Override
+    public void write(Cell cell, Boolean value, ExcelColumnStyleDefinition style) {
+        if (Objects.isNull(cell)) return;
+        if (Objects.nonNull(style)) {
+            applyStyle(cell, cell.getCellStyle(), style);
         }
-        cell.setCellStyle(newStyle);
-
-         */
+        cell.setCellValue(value);
     }
 
     @Override
-    public void writeToCell(Cell cell, Boolean value) {
-        //cell.setCellValue(value);
+    public void write(Cell cell, Boolean value, ExcelDataStyleDefinition style) {
+        if (Objects.isNull(cell)) return;
+        if (Objects.nonNull(style)) {
+            applyStyle(cell, cell.getCellStyle(), style);
+        }
+        cell.setCellValue(value);
     }
 
     @Override
-    public Boolean readFromCell(Cell cell) {
+    public void write(Cell cell, Boolean value, ExcelTotalStyleDefinition style) {
+        if (Objects.isNull(cell)) return;
+        if (Objects.nonNull(style)) {
+            applyStyle(cell, cell.getCellStyle(), style);
+        }
+        cell.setCellValue(value);
+    }
+
+
+    @Override
+    public Boolean read(Cell cell) {
         return cell.getBooleanCellValue();
     }
 
@@ -81,7 +61,7 @@ public class ExcelCellBooleanMapper extends ExcelCellMapper<Boolean> {
     }
 
     @Override
-    public Boolean extract(JsonNode value) {
+    protected Boolean extract(JsonNode value) {
         return value != null && !value.isNull()
                 && value.booleanValue();
     }

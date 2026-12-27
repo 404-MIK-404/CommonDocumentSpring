@@ -22,5 +22,4 @@ public @interface ExcelTableTotal {
 
     int totalspan() default 0;
 
-
 }

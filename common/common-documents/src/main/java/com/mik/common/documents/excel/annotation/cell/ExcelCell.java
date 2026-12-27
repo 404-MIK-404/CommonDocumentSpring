@@ -25,6 +25,4 @@ public @interface ExcelCell {
      */
     Class<?> type();
 
-    boolean required() default true;
-
 }

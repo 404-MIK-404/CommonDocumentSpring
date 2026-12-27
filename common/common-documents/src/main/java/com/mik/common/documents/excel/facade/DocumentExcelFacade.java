@@ -21,6 +21,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.springframework.stereotype.Component;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
@@ -36,12 +37,6 @@ public class DocumentExcelFacade implements DocumentFacade<DocumentExcelConfigur
 
     private final DocumentExcelRenderService renderService;
 
-    //private final ExcelWorkbookStage workbookStage;
-
-    //private final WorkbookPipeline workbookPipeline;
-
-    //private final SheetPipeline sheetPipeline;
-
     @Override
     public FileExport loadTo(InputStream file, DocumentConfiguration configuration) {
         try {
@@ -55,8 +50,6 @@ public class DocumentExcelFacade implements DocumentFacade<DocumentExcelConfigur
 
     @Override
     public FileExport exportTo(InputStream file, DocumentConfiguration configuration) {
-        //ExcelExportContext context = factory.createExportContext(configuration);
-        //List<List<?>> values = configuration.getValues();
         List<TableTypedList<?>> tables = configuration.getTableTypes();
         Map<String, Object> properties = configuration.getProperties();
         try (Workbook workbook = WorkbookFactory.create(file)) {
@@ -67,28 +60,9 @@ public class DocumentExcelFacade implements DocumentFacade<DocumentExcelConfigur
                 Sheet sheet = workbook.getSheetAt(i);
                 List<Row> rows = DocumentReflectionUtils.stream(sheet).toList();
                 RenderContext context = new RenderContext(workbook, sheet, rows, tableDefinitions, properties);
-                renderService.buildRender(context);
+                renderService.buildRender(sheet,context);
             }
-            //WorkbookRenderContext context = new WorkbookRenderContext(workbook, tableDefinitions);
-
-            //DocumentReflectionUtils.stream()
-
-
-            /*
-            List<Row> rows = workbookPipeline.process(workbook).stream()
-                    .flatMap(sheet -> sheetPipeline.process(sheet).stream())
-                    .toList();
-
-
-             */
-
-            //buildMetadata(context);
-
-            //workbookStage.process(workbook, context);
-            workbook.setForceFormulaRecalculation(true);
-            //addSheetsNames(configuration,null, workbook);
-            //return buildFileExport(configuration.getFileName(),workbook);
-            return null;
+            return buildFileExport(configuration.getFileName(),workbook);
         } catch (IOException ex) {
             throw new DocumentRuntimeException(ex);
         }
@@ -107,6 +81,16 @@ public class DocumentExcelFacade implements DocumentFacade<DocumentExcelConfigur
             return null;
         } catch (IOException ex) {
             throw new DocumentRuntimeException(ex);
+        }
+    }
+
+    private FileExport buildFileExport(String exportFileName, Workbook workbook) throws IOException {
+        try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
+            workbook.write(byteArrayOutputStream);
+            return FileExport.builder()
+                    .name(exportFileName)
+                    .resource(byteArrayOutputStream.toByteArray())
+                    .build();
         }
     }
 

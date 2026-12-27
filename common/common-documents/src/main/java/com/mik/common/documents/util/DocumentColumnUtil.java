@@ -26,7 +26,7 @@ public class DocumentColumnUtil {
         return depth;
     }
 
-    public static List<ExcelColumnDefinition> getColumnDefinitions(List<ExcelColumnDefinition> columns) {
+    public List<ExcelColumnDefinition> getColumnDefinitions(List<ExcelColumnDefinition> columns) {
         List<ExcelColumnDefinition> result = new ArrayList<>();
         columns.forEach(column -> {
             if (column.isGroupingColumn()) {

@@ -40,35 +40,6 @@ public class ExcelTableDefinition {
     @Builder.Default
     private List<ExcelTableGroupTotalDefinition> totalGroups = new ArrayList<>();
 
-    //@Builder.Default
-    //private List<ExcelGrandTotalDefinition> grandTotals = new ArrayList<>();
-
-    //@Builder.Default
-    //private List<ExcelGroupTotalDefinition> groupTotals = new ArrayList<>();
-
     private int totalspan;
-
-    /*
-    @Builder.Default
-    private ExcelMarkerTable table = null;
-
-    private Class<?> clazz;
-
-    @Builder.Default
-    private List<JsonNode> data = new ArrayList<>();
-
-    @Builder.Default
-    private List<ExcelColumnDefinition> columns = new ArrayList<>();
-
-    @Builder.Default
-    private List<ExcelGrandTotalDefinition> grandTotals = new ArrayList<>();
-
-    @Builder.Default
-    private List<ExcelGroupTotalDefinition> groupTotals = new ArrayList<>();
-
-    @Builder.Default
-    private int totalColspan = 0;
-
-     */
 
 }

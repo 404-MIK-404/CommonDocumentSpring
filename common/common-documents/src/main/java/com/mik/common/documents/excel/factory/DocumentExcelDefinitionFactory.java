@@ -4,17 +4,22 @@ package com.mik.common.documents.excel.factory;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.mik.common.documents.excel.annotation.column.ExcelColumn;
 import com.mik.common.documents.excel.annotation.column.ExcelGroupColumn;
+import com.mik.common.documents.excel.annotation.column.ExcelTotal;
 import com.mik.common.documents.excel.annotation.column.style.ExcelColumnStyle;
 import com.mik.common.documents.excel.annotation.column.style.ExcelDataStyle;
 import com.mik.common.documents.excel.annotation.style.ExcelColorCell;
+import com.mik.common.documents.excel.annotation.style.ExcelFormatCell;
 import com.mik.common.documents.excel.annotation.style.ExcelStyleCell;
 import com.mik.common.documents.excel.annotation.table.*;
 import com.mik.common.documents.excel.model.column.ExcelColumnDefinition;
+import com.mik.common.documents.excel.model.column.ExcelColumnTotalDefinition;
 import com.mik.common.documents.excel.model.column.ExcelGroupColumnDefinition;
 import com.mik.common.documents.excel.model.column.style.ExcelColumnStyleDefinition;
 import com.mik.common.documents.excel.model.column.style.ExcelDataStyleDefinition;
+import com.mik.common.documents.excel.model.column.style.ExcelTotalStyleDefinition;
 import com.mik.common.documents.excel.model.enums.ExcelTypeTotal;
 import com.mik.common.documents.excel.model.style.ExcelCellColorDefinition;
+import com.mik.common.documents.excel.model.style.ExcelCellFormatDefinition;
 import com.mik.common.documents.excel.model.style.ExcelCellStyleDefinition;
 import com.mik.common.documents.excel.model.table.ExcelTableDefinition;
 import com.mik.common.documents.excel.model.total.*;
@@ -43,11 +48,11 @@ public class DocumentExcelDefinitionFactory {
     }
 
 
-    public ExcelColumnDefinition onCreateColumnDefinition(ExcelColumn annotation,String path, ExcelColumnStyleDefinition columnStyle, ExcelDataStyleDefinition dataStyle) {
+    public ExcelColumnDefinition onCreateColumnDefinition(ExcelColumn annotation, String path, ExcelColumnStyleDefinition columnStyle, ExcelDataStyleDefinition dataStyle) {
         return ExcelColumnDefinition.builder()
                 .columnStyle(columnStyle)
                 .dataStyle(dataStyle)
-                .total(annotation.total())
+                .total(onCreatExcelColumnTotalDefinition(annotation.total()))
                 .clazz(annotation.cell().type())
                 .name(annotation.name())
                 .span(annotation.span())
@@ -60,7 +65,6 @@ public class DocumentExcelDefinitionFactory {
                 .columnStyle(columnStyle)
                 .dataStyle(dataStyle)
                 .isGroupingColumn(true)
-                .total(ExcelTypeTotal.NONE)
                 .name(annotation.name())
                 .path(path)
                 .build();
@@ -69,8 +73,10 @@ public class DocumentExcelDefinitionFactory {
 
     public ExcelDataStyleDefinition onCreateDataStyle(ExcelDataStyle style) {
         if (Objects.isNull(style)) return null;
+        ExcelStyleCell styleCell = isHaveCellStyle(style.style());
         return ExcelDataStyleDefinition.builder()
-                .style(onCreateCellStyle(style.style()))
+                .format(onCreateExcelCellFormatDefinition(style.format()))
+                .style(onCreateCellStyle(styleCell))
                 .color(onCreateColorStyle(style.color()))
                 .build();
     }
@@ -78,31 +84,28 @@ public class DocumentExcelDefinitionFactory {
 
     public ExcelColumnStyleDefinition onCreateColumnStyle(ExcelColumnStyle style) {
         if (Objects.isNull(style)) return null;
+        ExcelStyleCell styleCell = isHaveCellStyle(style.style());
         return ExcelColumnStyleDefinition.builder()
                 .width(style.width())
-                .style(onCreateCellStyle(style.style()))
+                .style(onCreateCellStyle(styleCell))
                 .color(onCreateColorStyle(style.color()))
                 .build();
     }
 
-
-
-    private ExcelCellStyleDefinition onCreateCellStyle(ExcelStyleCell style) {
-        if (Objects.isNull(style)) return null;
-        return ExcelCellStyleDefinition.builder()
-                .horizontal(style.horizontal())
-                .vertical(style.vertical())
-                .bold(style.bold())
-                .wrap(style.wrap())
-                .isDecimal(style.isDecimal())
+    public ExcelColumnTotalDefinition onCreatExcelColumnTotalDefinition(ExcelTotal annotation) {
+        if (Objects.isNull(annotation)) return null;
+        ExcelStyleCell style = isHaveCellStyle(annotation.style());
+        ExcelTotalStyleDefinition styleDefinition = onCreateExcelTotalStyleDefinition(style, annotation.color(), annotation.format());
+        return ExcelColumnTotalDefinition.builder()
+                .total(annotation.total())
+                .style(styleDefinition)
                 .build();
     }
 
-
-    private ExcelCellColorDefinition onCreateColorStyle(ExcelColorCell color) {
-        if (Objects.isNull(color)) return null;
-        return ExcelCellColorDefinition.builder()
-                .color(color.color())
+    public ExcelCellFormatDefinition onCreateExcelCellFormatDefinition(ExcelFormatCell annotation) {
+        if (Objects.isNull(annotation)) return null;
+        return ExcelCellFormatDefinition.builder()
+                .format(annotation.format())
                 .build();
     }
 
@@ -120,6 +123,7 @@ public class DocumentExcelDefinitionFactory {
                 .filter(Objects::nonNull).toList();
         return ExcelTableGroupTotalDefinition.builder()
                 .field(annotation.field())
+                .total(annotation.type())
                 .name(annotation.name())
                 .rules(rules)
                 .build();
@@ -132,5 +136,40 @@ public class DocumentExcelDefinitionFactory {
                 .type(annotation.total())
                 .build();
     }
+
+    private ExcelTotalStyleDefinition onCreateExcelTotalStyleDefinition(ExcelStyleCell style, ExcelColorCell color, ExcelFormatCell format) {
+        if (Objects.isNull(style) && Objects.isNull(color)) return null;
+        return ExcelTotalStyleDefinition.builder()
+                .format(onCreateExcelCellFormatDefinition(format))
+                .style(onCreateCellStyle(style))
+                .color(onCreateColorStyle(color))
+                .build();
+    }
+
+    private ExcelCellStyleDefinition onCreateCellStyle(ExcelStyleCell style) {
+        if (Objects.isNull(style)) return null;
+        return ExcelCellStyleDefinition.builder()
+                .horizontal(style.horizontal())
+                .vertical(style.vertical())
+                .bold(style.bold())
+                .wrap(style.wrap())
+                //.isDecimal(style.isDecimal())
+                .build();
+    }
+
+
+    private ExcelCellColorDefinition onCreateColorStyle(ExcelColorCell color) {
+        if (Objects.isNull(color)) return null;
+        return ExcelCellColorDefinition.builder()
+                .color(color.color())
+                .build();
+    }
+
+
+    private ExcelStyleCell isHaveCellStyle(ExcelStyleCell[] style) {
+        if (Objects.isNull(style) || style.length > 1) return null;
+        return style.length == 0 ? null : style[0];
+    }
+
 
 }

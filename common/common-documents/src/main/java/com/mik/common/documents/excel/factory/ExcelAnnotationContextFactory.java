@@ -29,12 +29,13 @@ public class ExcelAnnotationContextFactory {
     }
 
 
-    public ColumnContext onCreateColumnContext(Annotation annotation, ExcelColumnDefinition column, List<JsonNode> data, Field field) {
+    public ColumnContext onCreateColumnContext(Annotation annotation, ExcelColumnDefinition column, List<JsonNode> data, Field field, String path) {
         return ColumnContext.builder()
                 .annotation(annotation)
                 .column(column)
                 .field(field)
                 .data(data)
+                .path(path)
                 .build();
     }
 

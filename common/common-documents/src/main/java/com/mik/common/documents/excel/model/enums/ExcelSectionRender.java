@@ -16,6 +16,7 @@ public enum ExcelSectionRender {
     private final String token;
 
     public static ExcelSectionRender findRenderTokenByCommand(String command) {
+        command = command.replaceAll(":{1,2}", "::");
         for (ExcelSectionRender e : ExcelSectionRender.values()) {
             if (command.startsWith(e.token)) {
                 return e;
