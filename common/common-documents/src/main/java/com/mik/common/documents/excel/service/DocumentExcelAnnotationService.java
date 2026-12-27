@@ -11,6 +11,7 @@ import com.mik.common.documents.excel.model.table.ExcelTableDefinition;
 import com.mik.common.documents.excel.processor.column.ExcelAnnotationProcessor;
 import com.mik.common.documents.excel.processor.table.ExcelTableAnnotationProcessor;
 import com.mik.common.documents.excel.util.DocumentExcelAnnotationUtil;
+import com.mik.common.documents.shared.model.TableTypedList;
 import com.mik.common.documents.util.DocumentReflectionDataExtractorUtils;
 import com.mik.common.documents.util.DocumentReflectionUtils;
 import lombok.AllArgsConstructor;
@@ -24,35 +25,30 @@ import java.util.*;
 @AllArgsConstructor
 public class DocumentExcelAnnotationService {
 
-    //private final ExcelAnnotationScannerRegistry annotationScannerRegistry;
-
     private final Map<Class<? extends Annotation>, ExcelAnnotationProcessor> processors;
 
     private ExcelTableAnnotationProcessor tableAnnotationProcessor;
 
     private final ExcelAnnotationContextFactory factory;
 
-    //private DocumentExcelContextFactory factory;
-
-    //private Set<Class<?>> visitedClazz;
-
-    public List<ExcelTableDefinition> buildExcelStructureDefinition(List<List<?>> tables) {
+    public List<ExcelTableDefinition> buildExcelStructureDefinition(List<TableTypedList<?>> tables) {
         Set<String> visited = new HashSet<>();
         List<ExcelTableDefinition> definitions = new ArrayList<>();
-        for (List<?> table : tables) {
-            Class<?> clazzTable = DocumentReflectionUtils.getClassFromList(table);
+        for (TableTypedList<?> table : tables) {
+            Class<?> clazzTable = table.type();
+            //DocumentReflectionUtils.getClassFromList(table);
+            List<?> data = table.data();
             if (clazzTable == null) continue;
-            ExcelTableDefinition tableDefinition = onProcessTableDefinition(visited, clazzTable, table);
+            ExcelTableDefinition tableDefinition = buildTableDefinition(visited, clazzTable, data);
             if (tableDefinition == null) continue;
-            onProcessColumnDefinitionByClass(clazzTable, tableDefinition);
-            onProcessColumnDefinitionByTable(tableDefinition);
+            fillColumnDefinitions(clazzTable, tableDefinition);
+            onProcessColumnDefinitionByTable(tableDefinition.getColumns(), tableDefinition.getData());
             definitions.add(tableDefinition);
         }
         return definitions;
     }
 
-    /** @TODO Изменить название функций */
-    private ExcelTableDefinition onProcessTableDefinition(Set<String> tableIds,Class<?> clazz, List<?> data) {
+    private ExcelTableDefinition buildTableDefinition(Set<String> tableIds,Class<?> clazz, List<?> data) {
         List<ExcelTable> annotations = DocumentExcelAnnotationUtil.forEachTableAnnotation(clazz);
         ExcelTableDefinition definition = null;
         for (ExcelTable annotation : annotations) {
@@ -65,51 +61,87 @@ public class DocumentExcelAnnotationService {
         return definition;
     }
 
-    private void onProcessColumnDefinitionByClass(Class<?> clazz, ExcelTableDefinition table) {
+    private void fillColumnDefinitions(Class<?> clazz, ExcelTableDefinition table) {
         List<ExcelColumnDefinition> columns = table.getColumns();
         Field[] fields = clazz.getDeclaredFields();
         for (Field field : fields) {
             List<Annotation> annotations = DocumentExcelAnnotationUtil.forEachColumnAnnotation(field);
             for (Annotation annotation : annotations) {
                 Class<? extends Annotation> type = annotation.annotationType();
-                ExcelAnnotationProcessor processor = processors.get(type);
+                ExcelAnnotationProcessor<ColumnContext> processor = processors.get(type);
                 if (processor == null) continue;
-                ColumnContext context = factory.onCreateColumnContext(columns,annotation,null, table.getData(), field);
-                processor.process(context);
+                ColumnContext context = factory.onCreateColumnContext(annotation,null, table.getData(), field);
+                processor.process(columns,context);
             }
         }
         table.setColumns(columns);
     }
 
-    private void onProcessColumnDefinitionByTable(ExcelTableDefinition table) {
-        List<ExcelColumnDefinition> columns = table.getColumns();
+    private void onProcessColumnDefinitionByTable(List<ExcelColumnDefinition> columns, List<JsonNode> data) {
         for (ExcelColumnDefinition column : columns) {
             Class<?> clazz = column.getClazz();
-            ExcelGroupColumnDefinition group = column.getGroups();
-            if (group == null) continue;
-            NodeExcel node = new NodeExcel(column, clazz, table.getData());
-            onProcessNodeColumnGroup(node);
+            if (!column.isGroupingColumn()) continue;
+            NodeExcel node = new NodeExcel(column, clazz, data);
+            buildColumnTree(node, data);
         }
     }
 
-    private void onProcessNodeColumnGroup(NodeExcel node) {
+    private void buildColumnTree(NodeExcel node, List<JsonNode> data) {
         Set<ExcelColumnDefinition> visitedNodes = Collections.newSetFromMap(new IdentityHashMap<>());
         Deque<ExcelColumnDefinition> nodes = new ArrayDeque<>();
         nodes.add(node.column);
         while(!nodes.isEmpty()) {
             ExcelColumnDefinition column = nodes.pop();
             Class<?> columnType = column.getClazz();
-            String path = column.getPath();
             if (!visitedNodes.add(column) && DocumentReflectionUtils.isSimpleClass(columnType)) continue;
-            //processColumnAnnotationsFromClass(columnType,node,nodeToProcess,tableDefinition.getData(),path);
+            /* List<ExcelColumnDefinition> children = column.getChildren();
+            Field[] fields = column.getClazz().getDeclaredFields();
+            for (Field field : fields) {
+                List<Annotation> annotations = DocumentExcelAnnotationUtil.forEachColumnAnnotation(field);
+                for (Annotation annotation : annotations) {
+                    Class<? extends Annotation> type = annotation.annotationType();
+                    ExcelAnnotationProcessor<ColumnContext> processor = processors.get(type);
+                    if (processor == null) continue;
+                    ColumnContext context = factory.onCreateColumnContext(annotation,column, data, field);
+                    processor.process(children,context);
+                }
+            } */
+            List<ExcelColumnDefinition> children = fillChildColumns(column, data);
+            enqueueGroupingChildren(children, nodes);
+            /*
+            for (ExcelColumnDefinition child : children) {
+                if (child.isGroupingColumn()) {
+                    nodes.add(child);
+                }
+            }
+
+             */
         }
     }
 
-    /** @TODO Изменить название функций */
-    private void onProcessColumnDefinition(Class<?> clazz, ExcelColumnDefinition definition) {
-
+    private List<ExcelColumnDefinition> fillChildColumns(ExcelColumnDefinition column,List<JsonNode> data) {
+        List<ExcelColumnDefinition> children = column.getChildren();
+        Field[] fields = column.getClazz().getDeclaredFields();
+        for (Field field : fields) {
+            List<Annotation> annotations = DocumentExcelAnnotationUtil.forEachColumnAnnotation(field);
+            for (Annotation annotation : annotations) {
+                Class<? extends Annotation> type = annotation.annotationType();
+                ExcelAnnotationProcessor<ColumnContext> processor = processors.get(type);
+                if (processor == null) continue;
+                ColumnContext context = factory.onCreateColumnContext(annotation,column, data, field);
+                processor.process(children,context);
+            }
+        }
+        return children;
     }
 
+    private void enqueueGroupingChildren(List<ExcelColumnDefinition> children, Deque<ExcelColumnDefinition> nodes) {
+        for (ExcelColumnDefinition child : children) {
+            if (child.isGroupingColumn()) {
+                nodes.add(child);
+            }
+        }
+    }
 
     /*
     public void processTableAnnotations(ExcelExportContext context) {
@@ -243,7 +275,7 @@ public class DocumentExcelAnnotationService {
         }
     }
 
-     */
+
 
     private record NodeExcelFieldAnnotation(
             Field[] fields,
@@ -252,6 +284,8 @@ public class DocumentExcelAnnotationService {
             List<ExcelColumnDefinition> columns,
             String path
     ) {}
+
+     */
 
 
     private record NodeExcel(

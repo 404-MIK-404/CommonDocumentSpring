@@ -14,10 +14,10 @@ import java.lang.annotation.Target;
  *
  * @see Target
  * @see Retention
- * @see ElementType#FIELD
+ * @see ElementType#TYPE
  * @see RetentionPolicy#RUNTIME
  */
-@Target(ElementType.FIELD)
+@Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ExcelTable {
 

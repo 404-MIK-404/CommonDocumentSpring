@@ -22,8 +22,8 @@ import java.util.stream.Collectors;
 
 @Lazy(false)
 @Configuration
-@EnableJpaAuditing(auditorAwareRef = "auditorProvider")
-@EnableAspectJAutoProxy(proxyTargetClass = true)
+//@EnableJpaAuditing(auditorAwareRef = "auditorProvider")
+//@EnableAspectJAutoProxy(proxyTargetClass = true)
 public class BeanConfiguration {
 
     @Bean

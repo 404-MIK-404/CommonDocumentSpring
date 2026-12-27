@@ -19,7 +19,7 @@ import java.nio.file.StandardCopyOption;
 
 @Component
 @RequiredArgsConstructor
-public class DocumentExcelController extends DocumentAbstractController<DocumentExcelConfiguration> {
+public class CommonDocumentExcelController extends DocumentAbstractController<DocumentExcelConfiguration> {
 
     private final DocumentExcelResponseResponseFactory factory;
 

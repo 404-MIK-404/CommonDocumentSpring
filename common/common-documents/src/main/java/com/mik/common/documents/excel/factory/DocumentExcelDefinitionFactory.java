@@ -3,6 +3,7 @@ package com.mik.common.documents.excel.factory;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.mik.common.documents.excel.annotation.column.ExcelColumn;
+import com.mik.common.documents.excel.annotation.column.ExcelGroupColumn;
 import com.mik.common.documents.excel.annotation.column.style.ExcelColumnStyle;
 import com.mik.common.documents.excel.annotation.column.style.ExcelDataStyle;
 import com.mik.common.documents.excel.annotation.style.ExcelColorCell;
@@ -11,8 +12,10 @@ import com.mik.common.documents.excel.annotation.table.ExcelGroupTableTotal;
 import com.mik.common.documents.excel.annotation.table.ExcelMarkerTableColumnGroupRule;
 import com.mik.common.documents.excel.annotation.table.ExcelTable;
 import com.mik.common.documents.excel.model.column.ExcelColumnDefinition;
+import com.mik.common.documents.excel.model.column.ExcelGroupColumnDefinition;
 import com.mik.common.documents.excel.model.column.style.ExcelColumnStyleDefinition;
 import com.mik.common.documents.excel.model.column.style.ExcelDataStyleDefinition;
+import com.mik.common.documents.excel.model.enums.ExcelTypeTotal;
 import com.mik.common.documents.excel.model.style.ExcelCellColorDefinition;
 import com.mik.common.documents.excel.model.style.ExcelCellStyleDefinition;
 import com.mik.common.documents.excel.model.table.ExcelTableDefinition;
@@ -51,6 +54,17 @@ public class DocumentExcelDefinitionFactory {
                 .clazz(annotation.cell().type())
                 .name(annotation.name())
                 .span(annotation.span())
+                .path(path)
+                .build();
+    }
+
+    public ExcelColumnDefinition onCreateColumnDefinition(ExcelGroupColumn annotation, String path, ExcelColumnStyleDefinition columnStyle, ExcelDataStyleDefinition dataStyle) {
+        return ExcelColumnDefinition.builder()
+                .columnStyle(columnStyle)
+                .dataStyle(dataStyle)
+                .isGroupingColumn(true)
+                .total(ExcelTypeTotal.NONE)
+                .name(annotation.name())
                 .path(path)
                 .build();
     }
