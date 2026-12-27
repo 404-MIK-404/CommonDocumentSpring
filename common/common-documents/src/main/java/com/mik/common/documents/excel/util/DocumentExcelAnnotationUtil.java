@@ -6,6 +6,7 @@ import com.mik.common.documents.excel.annotation.column.ExcelMapColumn;
 import com.mik.common.documents.excel.annotation.column.style.ExcelColumnStyle;
 import com.mik.common.documents.excel.annotation.column.style.ExcelDataStyle;
 import com.mik.common.documents.excel.annotation.table.ExcelTable;
+import com.mik.common.documents.excel.annotation.table.ExcelTableGroupTotal;
 import com.mik.common.documents.excel.model.column.ExcelColumnDefinition;
 import lombok.experimental.UtilityClass;
 
@@ -35,6 +36,16 @@ public class DocumentExcelAnnotationUtil {
         for (final Annotation annotation : clazz.getAnnotations()) {
             if (annotation instanceof ExcelTable && !((ExcelTable) annotation).id().isEmpty()) {
                 annotations.add((ExcelTable) annotation);
+            }
+        }
+        return annotations;
+    }
+
+    public List<ExcelTableGroupTotal> forEachTableGroupTotalAnnotation(final Class<?> clazz) {
+        List<ExcelTableGroupTotal> annotations = new ArrayList<>();
+        for (final Annotation annotation : clazz.getAnnotations()) {
+            if (annotation instanceof ExcelTableGroupTotal) {
+                annotations.add((ExcelTableGroupTotal) annotation);
             }
         }
         return annotations;

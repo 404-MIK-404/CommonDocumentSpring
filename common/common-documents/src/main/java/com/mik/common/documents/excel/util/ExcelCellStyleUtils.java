@@ -7,6 +7,7 @@ import org.apache.poi.hssf.usermodel.HSSFPalette;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.util.CellUtil;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
@@ -23,37 +24,17 @@ public final class ExcelCellStyleUtils {
         return cellStyle;
     }
 
-    /*
-    public void applyConfigStyle(Workbook workbook, Cell cell, CellStyle cellStyle, ExcelMarkerTableStyleColumn annotationStyle) throws Exception {
-
-        if (cellStyle == null) return;
-        Row row = cell.getRow();
-        Sheet sheet = cell.getSheet();
-        int indexColumn = cell.getColumnIndex();
-        ExcelCellStyleUtils.setHorizontalAlignment(cellStyle,annotationStyle.style().horizontal());
-        ExcelCellStyleUtils.setVerticalAlignment(cellStyle,annotationStyle.style().vertical());
-        ExcelCellStyleUtils.setWrapText(cellStyle,annotationStyle.style().wrap());
-        ExcelCellStyleUtils.setBoldText(workbook,cellStyle,annotationStyle.style().bold());
-        ExcelCellStyleUtils.setHeight(row,annotationStyle.style().height());
-        ExcelCellStyleUtils.setWidth(sheet,indexColumn,annotationStyle.style().width());
-        if (!Objects.isNull(annotationStyle.color())) ExcelCellStyleUtils.setBackgroundColor(workbook, annotationStyle.color().color(), cellStyle);
-    }
-
-     */
-
-    public void setStyleCell(Workbook workbook, Cell cell, CellStyle cellStyle) {
-
-    }
-
-    public void setStyleCell() {
-
-    }
-
     public void setDecimalStyle(CellStyle style, Cell cell, boolean isDecimal) {
         DataFormat dataFormat = cell.getSheet()
                                     .getWorkbook()
                                     .createDataFormat();
         String format = isDecimal ? "0.00" : "0";
+        short styleFormat = dataFormat.getFormat(format);
+        style.setDataFormat(styleFormat);
+    }
+
+    public void setCellFormat(Cell cell, CellStyle style, String format) {
+        DataFormat dataFormat = cell.getSheet().getWorkbook().createDataFormat();
         short styleFormat = dataFormat.getFormat(format);
         style.setDataFormat(styleFormat);
     }
@@ -77,10 +58,31 @@ public final class ExcelCellStyleUtils {
         style.setWrapText(wrapText);
     }
 
-    public void setBoldText(Workbook workbook, CellStyle style, Boolean bold) {
-        Font font = workbook.getFontAt(style.getFontIndex());
-        font.setBold(bold);
-        style.setFont(font);
+    public void setBoldText(Cell cell, boolean bold) {
+        Workbook workbook = cell.getSheet().getWorkbook();
+        Font source = workbook.getFontAt(cell.getCellStyle().getFontIndex());
+        if (source.getBold() == bold) {
+            return;
+        }
+
+        Font font = workbook.findFont(bold, source.getColor(), source.getFontHeight(),
+                source.getFontName(), source.getItalic(), source.getStrikeout(),
+                source.getTypeOffset(), source.getUnderline());
+
+        if (font == null) {
+            font = workbook.createFont();
+            font.setBold(bold);
+            font.setColor(source.getColor());
+            font.setFontHeight(source.getFontHeight());
+            font.setFontName(source.getFontName());
+            font.setItalic(source.getItalic());
+            font.setStrikeout(source.getStrikeout());
+            font.setTypeOffset(source.getTypeOffset());
+            font.setUnderline(source.getUnderline());
+            font.setCharSet(source.getCharSet());
+        }
+
+        CellUtil.setFont(cell, font);
     }
 
     public void setHeight(Row row, float height) {

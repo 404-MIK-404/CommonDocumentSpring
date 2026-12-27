@@ -2,25 +2,30 @@ package com.mik.common.documents.excel.facade;
 
 import com.mik.common.documents.excel.factory.DocumentExcelContextFactory;
 import com.mik.common.documents.excel.model.configuration.DocumentExcelConfiguration;
+import com.mik.common.documents.excel.model.render.RenderContext;
 import com.mik.common.documents.excel.model.table.ExcelTableDefinition;
 import com.mik.common.documents.excel.service.DocumentExcelAnnotationService;
-import com.mik.common.documents.excel.stage.ExcelWorkbookStage;
+import com.mik.common.documents.excel.service.DocumentExcelRenderService;
 import com.mik.common.documents.exceptions.exception.DocumentException;
 import com.mik.common.documents.exceptions.runtime.DocumentRuntimeException;
 import com.mik.common.documents.shared.facade.DocumentFacade;
 import com.mik.common.documents.shared.model.DocumentConfiguration;
 import com.mik.common.documents.shared.model.FileExport;
 import com.mik.common.documents.shared.model.TableTypedList;
+import com.mik.common.documents.util.DocumentReflectionUtils;
 import lombok.AllArgsConstructor;
 import org.apache.commons.compress.utils.IOUtils;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.springframework.stereotype.Component;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Map;
 
 @Component
 @AllArgsConstructor
@@ -30,7 +35,7 @@ public class DocumentExcelFacade implements DocumentFacade<DocumentExcelConfigur
 
     private final DocumentExcelContextFactory factory;
 
-    private final ExcelWorkbookStage workbookStage;
+    private final DocumentExcelRenderService renderService;
 
     @Override
     public FileExport loadTo(InputStream file, DocumentConfiguration configuration) {
@@ -45,20 +50,19 @@ public class DocumentExcelFacade implements DocumentFacade<DocumentExcelConfigur
 
     @Override
     public FileExport exportTo(InputStream file, DocumentConfiguration configuration) {
-        //ExcelExportContext context = factory.createExportContext(configuration);
-        //List<List<?>> values = configuration.getValues();
         List<TableTypedList<?>> tables = configuration.getTableTypes();
+        Map<String, Object> properties = configuration.getProperties();
         try (Workbook workbook = WorkbookFactory.create(file)) {
             workbook.setMissingCellPolicy(Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
-            List<ExcelTableDefinition> tableDefinitions = service.buildExcelStructureDefinition(tables);
-
-            //buildMetadata(context);
-
-            //workbookStage.process(workbook, context);
-            workbook.setForceFormulaRecalculation(true);
-            //addSheetsNames(configuration,null, workbook);
-            //return buildFileExport(configuration.getFileName(),workbook);
-            return null;
+            Map<String, ExcelTableDefinition> tableDefinitions = service.buildExcelStructureDefinition(tables);
+            int numberOfSheets = workbook.getNumberOfSheets();
+            for (int i = 0; i < numberOfSheets; i++) {
+                Sheet sheet = workbook.getSheetAt(i);
+                List<Row> rows = DocumentReflectionUtils.stream(sheet).toList();
+                RenderContext context = new RenderContext(workbook, sheet, rows, tableDefinitions, properties);
+                renderService.buildRender(sheet,context);
+            }
+            return buildFileExport(configuration.getFileName(),workbook);
         } catch (IOException ex) {
             throw new DocumentRuntimeException(ex);
         }
@@ -77,6 +81,16 @@ public class DocumentExcelFacade implements DocumentFacade<DocumentExcelConfigur
             return null;
         } catch (IOException ex) {
             throw new DocumentRuntimeException(ex);
+        }
+    }
+
+    private FileExport buildFileExport(String exportFileName, Workbook workbook) throws IOException {
+        try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
+            workbook.write(byteArrayOutputStream);
+            return FileExport.builder()
+                    .name(exportFileName)
+                    .resource(byteArrayOutputStream.toByteArray())
+                    .build();
         }
     }
 

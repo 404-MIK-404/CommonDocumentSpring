@@ -6,9 +6,9 @@ import org.springframework.util.ClassUtils;
 
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 @UtilityClass
 public final class DocumentReflectionUtils {
@@ -79,6 +79,18 @@ public final class DocumentReflectionUtils {
                 .forClass(clazz)
                 .getGeneric(0)
                 .resolve();
+    }
+
+    public <T> Stream<T> stream(Iterable<T> iterable) {
+        return StreamSupport.stream(
+                iterable.spliterator(), false
+        );
+    }
+
+    public <T> Stream<T> stream(Iterator<T> iterator) {
+        return StreamSupport.stream(
+                Spliterators.spliteratorUnknownSize(iterator, Spliterator.ORDERED), false
+        );
     }
 
 }

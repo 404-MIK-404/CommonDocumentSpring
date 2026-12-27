@@ -5,8 +5,11 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Workbook;
 
 
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -19,11 +22,17 @@ public class ExcelRenderContext {
     private Map<String, Object> properties;
 
     /** Оставляем **/
-    private ExcelTableDefinition table;
+    //private List<ExcelTableDefinition> table;
 
-    /** Ключ для работы с property или таблицы **/
-    private String key;
+    private Map<String, ExcelTableDefinition> tables;
+
+    private CellStyle style;
 
     private String command;
+
+    /** Ключ для работы с property или таблицы **/
+    //private String key;
+
+    //private String command;
 
 }

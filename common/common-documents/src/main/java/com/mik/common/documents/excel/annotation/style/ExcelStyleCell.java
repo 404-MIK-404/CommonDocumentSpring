@@ -26,6 +26,6 @@ public @interface ExcelStyleCell {
     boolean wrap() default false;
 
     /** Вывод числа в формате 0.00 **/
-    boolean isDecimal() default false;
+    //boolean isDecimal() default false;
 
 }

@@ -10,7 +10,7 @@ import java.lang.annotation.Target;
 
 /**
  *
- * Аннотация для описание таблицы Excel
+ * Аннотация для описания таблицы Excel
  *
  * @see Target
  * @see Retention
@@ -26,18 +26,10 @@ public @interface ExcelTable {
     /** ID таблицы **/
     String id() default "";
 
-    /** Количество колонок, занимаемых ячейкой. */
-    int totalspan() default 0;
+    int data_width() default -1;
 
-    /** Аннотация, которая описывает как группировать данные для таблицы Excel  **/
-    ExcelGroupTableTotal[] groupTotals() default {};
+    ExcelTableTotal total() default @ExcelTableTotal;
 
-    /**
-     * Аннотация, которая описывает какие итоговые значения ставить для таблицы Excel
-     * @TODO Переработать этот параметр !
-     * **/
-    ExcelGroupTableTotal[] grandTotals() default {};
-
-
+    ExcelTableGroupTotal[] groups() default {};
 
 }

@@ -13,13 +13,10 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 public class ExcelRuleTotalDefinition {
 
-
     @Builder.Default
     private String field = "";
 
     @Builder.Default
-    private ExcelTypeTotal typeTotal = ExcelTypeTotal.NONE;
-
-
+    private ExcelTypeTotal type = ExcelTypeTotal.NONE;
 
 }

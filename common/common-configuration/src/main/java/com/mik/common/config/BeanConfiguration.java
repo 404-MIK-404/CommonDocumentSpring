@@ -1,18 +1,16 @@
 package com.mik.common.config;
 
+import com.mik.common.documents.excel.mapper.ExcelCellMapper;
 import com.mik.common.documents.excel.model.enums.ExcelTypeColumn;
 import com.mik.common.documents.excel.binding.ExcelAnnotationBinding;
-import com.mik.common.documents.excel.mapper.ExcelExportCellMapper;
 import com.mik.common.documents.excel.model.enums.ExcelSectionRender;
 import com.mik.common.documents.excel.processor.column.ExcelAnnotationProcessor;
 import com.mik.common.documents.excel.render.ExcelRender;
 import com.mik.common.event.aop.aspects.ServiceLoggingCommonAspect;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.AuditorAware;
-import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 import java.lang.annotation.Annotation;
 import java.util.List;
@@ -33,10 +31,19 @@ public class BeanConfiguration {
     }
 
 
+    /*
     @Bean
     @Lazy(false)
     public Map<Class<?>, ExcelExportCellMapper> excelExportCellMapperMap(List<ExcelExportCellMapper> listCellMapper) {
         return listCellMapper.stream().collect(Collectors.toMap(ExcelExportCellMapper::getTypeCellMapper,Function.identity()));
+    }
+
+     */
+
+    @Bean
+    @Lazy(false)
+    public Map<Class<?>, ExcelCellMapper<?>> excelCellMapperMap(List<ExcelCellMapper<?>> mappers) {
+        return mappers.stream().collect(Collectors.toMap(ExcelCellMapper::getTypeMapper,Function.identity()));
     }
 
     @Bean

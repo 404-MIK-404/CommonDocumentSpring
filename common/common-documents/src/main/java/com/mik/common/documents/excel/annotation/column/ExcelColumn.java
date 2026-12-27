@@ -40,12 +40,20 @@ public @interface ExcelColumn {
     ExcelTypeColumn type() default ExcelTypeColumn.NONE;
 
     /**
+     * Тип колонки
+     * Допустимые значения определены в {@link ExcelTypeColumn }
+     *
+     * @see ExcelTypeTotal
+     * **/
+    ExcelTotal total() default @ExcelTotal();
+
+    /**
      * Итоговое значение.
      * Допустимые значения определены в {@link ExcelTypeTotal}.
      *
      * @see ExcelTypeTotal
      */
-    ExcelTypeTotal total() default ExcelTypeTotal.NONE;
+    //ExcelTypeTotal total() default ExcelTypeTotal.NONE;
 
 
 

@@ -1,59 +1,54 @@
 package com.mik.common.documents.excel.render.impl;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.mik.common.documents.excel.mapper.ExcelCellMapper;
+import com.mik.common.documents.excel.model.column.ExcelColumnDefinition;
 import com.mik.common.documents.excel.model.context.ExcelRenderContext;
 import com.mik.common.documents.excel.model.enums.ExcelSectionRender;
+import com.mik.common.documents.excel.model.enums.ExcelTypeTotal;
+import com.mik.common.documents.excel.model.table.ExcelTableDefinition;
+import com.mik.common.documents.excel.model.total.ExcelRuleTotalDefinition;
+import com.mik.common.documents.excel.model.total.ExcelTableGroupTotalDefinition;
 import com.mik.common.documents.excel.registry.ExcelCellMapperRegistry;
 import com.mik.common.documents.excel.render.ExcelRender;
+import com.mik.common.documents.excel.util.ExcelCellUtils;
+import com.mik.common.documents.excel.util.ExcelRowUtils;
+import com.mik.common.documents.util.DocumentColumnUtil;
+import com.mik.common.documents.util.DocumentReflectionDataExtractorUtils;
+import com.mik.common.documents.util.DocumentReflectionUtils;
 import lombok.AllArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
 import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+import java.util.*;
 
 @Component
 @AllArgsConstructor
 public class ExcelTableDataRender implements ExcelRender {
 
-    private final ExcelCellMapperRegistry cellMapperRegistry;
+    private final ExcelCellMapperRegistry registry;
 
-    /*
-    * RenderDataContext renderContext = new RenderDataContext(
-                table,
-                cell.getColumnIndex(),
-                cell.getRow().getRowNum(),
-                cell.getSheet(),
-                cell,
-                cell.getRow()
-        );
-    *
-    * */
+    @Override
+    public void buildRender(ExcelRenderContext context, Cell cell) {
+
+    }
 
     @Override
     public void render(ExcelRenderContext context, Cell cell) {
-        /*
-        Row row = cell.getRow();
-        Sheet sheet = cell.getSheet();
-        RenderContext renderContext = new RenderContext(
-                context.getTable(),
-                cell.getColumnIndex(),
-                row.getRowNum(),
-                sheet,
-                cell,
-                row
-        );
-
-        ExcelTableDefinition table = context.getTable();
-        List<JsonNode> data = table.getData();
-        DynamicGroupDataTable dynamicGroupDataTable = buildTreeTable(data, table.getGroupTotals(), 0);
-        int indexData = dynamicGroupDataTable == null ? data.size() : index(dynamicGroupDataTable,data);
-        if (data.size() > 1) {
-            ExcelRowUtils.shiftRowsDown(sheet, row.getRowNum() + 1, indexData - 1);
-        }
-        if (dynamicGroupDataTable != null) {
-            renderTreeTable(table,dynamicGroupDataTable,sheet,row,cell);
+        String command = context.getCommand();
+        String key = findKey(command, 2);
+        if (Objects.isNull(key) || Objects.isNull(context.getTables().get(key))) return;
+        ExcelTableDefinition table = context.getTables().get(key);
+        if (table.getTotalGroups().isEmpty()) {
+            renderData(table, cell);
         } else {
-            renderTable(renderContext, table.getData());
+            renderGroupData(table, cell);
         }
-
-         */
     }
 
     @Override
@@ -61,216 +56,108 @@ public class ExcelTableDataRender implements ExcelRender {
         return ExcelSectionRender.DATA;
     }
 
-    /*
-    private void renderTreeTable(ExcelTableDefinition table, DynamicGroupDataTable group, Sheet sheet, Row row, Cell cell) {
-        int indexRow = row.getRowNum();
-        int indexColumn = cell.getColumnIndex();
-        CellStyle cellStyle = ExcelCellStyleUtils.createCellStyle(cell);
-        List<ExcelColumnDefinition> columns = ExcelColumnDefinitionUtils.getColumnDefinitions(table.getColumns());
-        ArrayDeque<DynamicGroupDataTable> nodeGroupTotals = new ArrayDeque<>(group.children);
-        while (!nodeGroupTotals.isEmpty()) {
-            //Заполняю итоговые значения
-            DynamicGroupDataTable node = nodeGroupTotals.pop();
-            int currentIndexColumn = indexColumn;
-            Row rowSrc = ExcelRowUtils.createRowByIndex(sheet,indexRow);
+    private void renderGroupData(ExcelTableDefinition table, Cell cell) {
+        int indexRow = cell.getRowIndex();
+        int indexCell = cell.getColumnIndex();
+        ExcelCellMapper<String> stringMapper = registry.get(String.class);
+        List<ExcelColumnDefinition> columns = DocumentColumnUtil.getColumnDefinitions(table.getColumns());
+        CellStyle style = cell.getCellStyle();
+        List<JsonNode> data = table.getData();
+        List<ExcelTableGroupTotalDefinition> groups = table.getTotalGroups();
+        List<String> grouping = groups.stream().map(ExcelTableGroupTotalDefinition::getField).toList();
+        JsonNode result = stringMapper.groupBy(data, grouping);
+        renderGroup(result.properties(), columns, groups, data ,cell, style, indexCell, indexRow, grouping, 0);
+    }
 
 
-            renderTreeTableTitle(node,currentIndexColumn,rowSrc);
-            List<ExcelRuleTotalDefinition> rules = node.getRules();
-            ExcelCellUtils.merge(cellStyle,sheet,indexRow,indexRow,currentIndexColumn,currentIndexColumn + table.getTotalColspan(),null);
+    private int renderGroup(Set<Map.Entry<String,JsonNode>> groups,List<ExcelColumnDefinition> columns,List<ExcelTableGroupTotalDefinition> groupTotals , List<JsonNode> nodes,Cell cell, CellStyle style ,int indexCell, int indexRow, List<String> keys, int level) {
+        ExcelCellMapper<String> stringMapper = registry.get(String.class);
+        for (Map.Entry<String, JsonNode> group : groups) {
+            JsonNode values = group.getValue();
 
-
-            //Заполняю итоговые значения на основе итогов
-            for (ExcelColumnDefinition column : columns) {
-                renderTreeTableRules(rules, column, rowSrc, currentIndexColumn, node.data,cellStyle);
-                currentIndexColumn++;
-                currentIndexColumn += column.getSpan();
+            List<String> subList = keys.subList(0, level + 1 );
+            ExcelTableGroupTotalDefinition totalDefinition = groupTotals.get(level);
+            Row rowTitleGroup = ExcelRowUtils.createRowByIndex(cell.getSheet(), indexRow);
+            Cell cellTitleGroup = ExcelCellUtils.createCellByRow(rowTitleGroup, indexCell);
+            String title = group.getKey();
+            JsonNode groupValues = DocumentReflectionDataExtractorUtils.groupBy(nodes, subList);
+            ArrayNode findValues = DocumentReflectionDataExtractorUtils.getArrayByGroupsByValue(groupValues.properties(), group.getKey());
+            stringMapper.cloneStyle(cellTitleGroup, style);
+            stringMapper.write(cellTitleGroup, totalDefinition.getName() + " " + title);
+            int mergeStart = -1;
+            for (int i = 0; i < columns.size(); i++) {
+                ExcelColumnDefinition titleColumn = columns.get(i);
+                int col = indexCell + i;
+                if (!DocumentReflectionUtils.isNumberClass(titleColumn.getClazz())) {
+                    if (mergeStart == -1) {
+                        mergeStart = col;
+                    }
+                    continue;
+                }
+                ExcelCellMapper<? super Object> mapperTitle = registry.get(titleColumn.getClazz());
+                ExcelTypeTotal groupTotal = totalDefinition.getRules().stream().filter(rule -> rule.getField().equalsIgnoreCase(titleColumn.getPath())).findFirst()
+                        .map(ExcelRuleTotalDefinition::getType).orElse(ExcelTypeTotal.SUM);
+                Cell cellTitleValueGroup = ExcelCellUtils.createCellByRow(rowTitleGroup, (indexCell + i));
+                Object value = mapperTitle.invokeDecimalByTypeTotal(titleColumn, findValues, groupTotal);
+                mapperTitle.cloneStyle(cellTitleValueGroup, style);
+                mapperTitle.write(cellTitleValueGroup, value, titleColumn.getDataStyle());
+                if (mergeStart != -1) {
+                    ExcelCellUtils.merge(cell.getSheet(), style, indexRow, indexRow, mergeStart, col - 1);
+                    mergeStart = -1;
+                }
+            }
+            if (mergeStart != -1) {
+                ExcelCellUtils.merge(cell.getSheet(), style, indexRow, indexRow, mergeStart, indexCell + columns.size() - 1);
             }
 
             indexRow++;
-            //Заполняю данные если дочерний элемент пустой
-            if (node.getChildren().isEmpty()) {
-                for (JsonNode value: node.getData()) {
-                    currentIndexColumn = indexColumn;
-                    rowSrc = ExcelRowUtils.createRowByIndex(sheet,indexRow);
-                    renderTreeTableValues(columns,rowSrc,currentIndexColumn,value, cellStyle);
+            if (values instanceof ArrayNode array) {
+                for (JsonNode value : array) {
+                    Row rowDataGroup = ExcelRowUtils.createRowByIndex(cell.getSheet(), indexRow);
+                    for (int i = 0; i < columns.size(); i++) {
+                        ExcelColumnDefinition columnValue = columns.get(i);
+                        Cell cellDataGroup = ExcelCellUtils.createCellByRow(rowDataGroup, indexCell + i);
+                        ExcelCellMapper<? super Object> mapperValue = registry.get(columnValue.getClazz());
+                        Object valueFrom = mapperValue.invoke(value, columnValue.getPath());
+                        mapperValue.cloneStyle(cellDataGroup, style);
+                        mapperValue.write(cellDataGroup, valueFrom, columnValue.getDataStyle());
+                        //mapperValue.write(cellDataGroup,valueFrom);
+                    }
                     indexRow++;
                 }
-            } else {
-                nodeGroupTotals.addAll(node.getChildren());
+            } else if (values.isObject()) {
+                indexRow = renderGroup(values.properties(), columns,groupTotals, nodes, cell, style, indexCell, indexRow , keys, level + 1);
             }
         }
-    }
-
-    private void renderTreeTableTitle(DynamicGroupDataTable node,int currentIndexColumn,Row rowSrc) {
-        ExcelExportCellMapper<String> titleGroupTotalMapper = cellMapperRegistry.get(String.class);
-        Cell cellGroupTitle = ExcelCellUtils.createCellByRow(rowSrc, currentIndexColumn);
-        String nodeGroupTitle = node.getDataKey();
-        titleGroupTotalMapper.writeToCell(cellGroupTitle,"ИТОГИ ПО " + nodeGroupTitle, null);
-    }
-
-    private void renderTreeTableRules(List<ExcelRuleTotalDefinition> rules, ExcelColumnDefinition column, Row rowSrc, int currentIndexColumn, List<JsonNode> data,CellStyle cellStyle) {
-        ExcelRuleTotalDefinition rule = rules.stream().filter(rl-> rl.getField().equalsIgnoreCase(column.getPathField())).findFirst().orElse(null);
-        Class<?> typeValue = column.getType();
-        if (rule != null) {
-            Cell valueTotal = ExcelCellUtils.createCellByRow(rowSrc,currentIndexColumn);
-            ExcelTotalBindingType typeTotal = rule.getTypeTotal();
-            if (typeTotal != ExcelTotalBindingType.NONE) {
-                Class<?> clazzResultTotal = typeTotal.getClazzType();
-                Object value = data.stream().map(
-                                           vl -> DocumentReflectionDataExtractorUtils.<BigDecimal>invokeData(vl, typeValue, column.getPathField()))
-                                   .collect(typeTotal.getCollector());
-                value = clazzResultTotal.cast(value);
-                ExcelExportCellMapper mapper = cellMapperRegistry.get(clazzResultTotal);
-                mapper.writeToCell(valueTotal,value);
-                ExcelCellStyleUtils.addCellStyle(valueTotal,cellStyle);
-            }
-        }
-    }
-
-    private void renderTreeTableValues(List<ExcelColumnDefinition> columns, Row rowSrc, int currentIndexColumn, JsonNode value,CellStyle cellStyle) {
-        for (ExcelColumnDefinition column : columns) {
-            Class<?> typeValue = column.getType();
-            Cell cellValue = ExcelCellUtils.createCellByRow(rowSrc,currentIndexColumn);
-            ExcelExportCellMapper mapper = cellMapperRegistry.get(typeValue);
-            Object res = DocumentReflectionDataExtractorUtils.invokeData(value,typeValue,column.getPathField());
-            mapper.writeToCell(cellValue,res);
-            ExcelCellStyleUtils.addCellStyle(cellValue,cellStyle);
-            currentIndexColumn++;
-            currentIndexColumn += column.getSpan();
-        }
+        return indexRow;
     }
 
 
-    private void renderTable(RenderContext context, List<JsonNode> data) {
-        int indexRow = context.indexRow();
-        int indexColumn = context.indexColumn();
-        CellStyle cellStyle = ExcelCellStyleUtils.createCellStyle(context.cell());
-        List<ExcelColumnDefinition> columns = ExcelColumnDefinitionUtils.getColumnDefinitions(context.table().getColumns());
-        Sheet sheet = context.sheet();
-        Row row = context.row();
+
+
+    private void renderData(ExcelTableDefinition table, Cell cell) {
+        int indexColumn = cell.getColumnIndex();
+        Sheet sheet = cell.getSheet();
+        CellStyle style = cell.getCellStyle();
+        List<ExcelColumnDefinition> columns = DocumentColumnUtil.getColumnDefinitions(table.getColumns());
+        List<JsonNode> data = table.getData();
         for (int i = 0; i < data.size(); i++) {
-            Object value = data.get(i);
-            int nextIndexRow = (indexRow + i);
-            int currentIndexColumn = indexColumn;
-            Row rowTargetStyle = ExcelRowUtils.createRowByIndex(sheet,nextIndexRow);
-            Row rowSrc = ExcelRowUtils.createRowByIndex(sheet,(indexRow + i));
-            if (indexRow != nextIndexRow) {
-                ExcelRowUtils.copyRow(row, rowTargetStyle, nextIndexRow);
-            }
-            renderTableRow(cellStyle,value,rowSrc,columns,currentIndexColumn);
-        }
-    }
-
-    private void renderTableRow(CellStyle cellStyle,Object data, Row row, List<ExcelColumnDefinition> columns, int indexColumn) {
-        for (ExcelColumnDefinition column : columns) {
-            Class<?> typeValue = column.getType();
-            if (typeValue == BigDecimal.class) typeValue = Number.class;
-            int span = column.getSpan();
-            Cell cell = ExcelCellUtils.createCellByRow(row,indexColumn);
-            ExcelExportCellMapper mapper = cellMapperRegistry.get(typeValue);
-            Object res = DocumentReflectionDataExtractorUtils.invokeData(data, typeValue, column.getPathField());
-            ExcelCellStyleUtils.addCellStyle(cell,cellStyle);
-            mapper.writeToCell(cell, res, column);
-            indexColumn++;
-            indexColumn += span;
-        }
-    }
-
-
-    private DynamicGroupDataTable buildTreeTable(List<JsonNode> data, List<ExcelGroupTotalDefinition> defs, int level) {
-        if (defs.size() <= level) return null;
-        ExcelGroupTotalDefinition def = defs.get(level);
-        Set<String> keys = def.getGroupTotalKeys();
-        Map<String, List<JsonNode>> grouped =
-                DocumentReflectionDataExtractorUtils.toMapGroupByKeys(data, keys);
-        DynamicGroupDataTable node = new DynamicGroupDataTable();
-        node.setData(data);
-        node.setFieldGroupKeys(keys);
-        node.setRules(def.getRules());
-        List<DynamicGroupDataTable> children = new ArrayList<>();
-        for (Map.Entry<String, List<JsonNode>> entry : grouped.entrySet()) {
-            HashMap<String,String> filters = new HashMap<>();
-            DynamicGroupDataTable child = new DynamicGroupDataTable();
-            putFilters(entry.getKey(),keys,filters);
-            child.setFilters(filters);
-            child.setDataKey(entry.getKey());
-            child.setFieldGroupKeys(keys);
-            child.setRules(def.getRules());
-            child.setData(entry.getValue());
-            child.setTotalColspan(def.getTotalColspan());
-            if (level + 1 < defs.size()) {
-                DynamicGroupDataTable builtChild =
-                        buildTreeTable(entry.getValue(), defs, level + 1);
-                if (builtChild != null) {
-                    child.setChildren(builtChild.getChildren());
-                }
-            }
-            children.add(child);
-        }
-
-        node.setChildren(children);
-        return node.getChildren().isEmpty() ? null : node;
-    }
-
-    private int index(DynamicGroupDataTable dynamicGroupDataTable, List<JsonNode> data) {
-        Deque<DynamicGroupDataTable> stack = new ArrayDeque<>();
-        if (dynamicGroupDataTable == null) return 0;
-        stack.addAll(dynamicGroupDataTable.getChildren());
-        int index = data.size();
-        while (!stack.isEmpty()) {
-            DynamicGroupDataTable current = stack.pop();
-            index++;
-            if (current.getChildren() != null) {
-                stack.addAll(current.getChildren());
-            }
-        }
-        return index;
-    }
-
-    private void putFilters(String dataKey,Set<String> keys,Map<String,String> filters) {
-        if (dataKey != null && keys != null) {
-            String[] values = dataKey.split("\\|"); // тот же разделитель, что в groupBy
-            int index = 0;
-            for (String key : keys) {
-                String value = index < values.length ? values[index] : null;
-                if (value != null) {
-                    filters.put(key, value);
-                }
-                index++;
+            JsonNode value = data.get(i);
+            Row row = ExcelRowUtils.createRowByIndex(sheet, i + cell.getRowIndex());
+            int currentColumn = indexColumn;
+            for (int j = 0; j < columns.size(); j ++) {
+                ExcelColumnDefinition column = columns.get(j);
+                Class<?> clazz = column.getClazz();
+                if (clazz == BigDecimal.class) clazz = Number.class;
+                int span =  column.getSpan();
+                Cell cellValue = ExcelCellUtils.createCellByRow(row, currentColumn);
+                ExcelCellMapper<? super Object> mapper = registry.get(clazz);
+                Object res = mapper.invoke(value, column.getPath());
+                mapper.cloneStyle(cellValue, style);
+                mapper.write(cellValue,res);
+                currentColumn += span + 1;
             }
         }
     }
-
-
-    @Data
-    @SuperBuilder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    private static class DynamicGroupDataTable {
-
-        private String dataKey;
-
-        @Builder.Default
-        private Map<String,String> filters = new HashMap<>();
-
-        @Builder.Default
-        private Set<String> fieldGroupKeys = new HashSet<>();
-
-        @Builder.Default
-        List<JsonNode> data = new ArrayList<>();
-
-        @Builder.Default
-        private List<ExcelRuleTotalDefinition> rules = new ArrayList<>();
-
-        @Builder.Default
-        private List<DynamicGroupDataTable> children = new ArrayList<>();
-
-        @Builder.Default
-        private int totalColspan = 0;
-
-    }
-
-     */
 
 }

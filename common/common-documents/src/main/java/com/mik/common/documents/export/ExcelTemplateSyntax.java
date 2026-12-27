@@ -13,7 +13,7 @@ public class ExcelTemplateSyntax {
 
 
     public static final String TOKEN_PATTERN = PREFIX + "(?:properties::" + IDENTIFIER +
-                                         "|table::(?:data|columns|index|total)::" + IDENTIFIER +
+                                         "|table:{1,2}(?:data|columns|index|total):{1,2}" + IDENTIFIER +
                                          ")" + SUFFIX;
 
 

@@ -2,6 +2,7 @@ package com.mik.common.documents.excel.processor.table;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.mik.common.documents.excel.annotation.table.ExcelTable;
+import com.mik.common.documents.excel.annotation.table.ExcelTableTotal;
 import com.mik.common.documents.excel.factory.DocumentExcelDefinitionFactory;
 import com.mik.common.documents.excel.model.context.TableContext;
 import com.mik.common.documents.excel.model.table.ExcelTableDefinition;

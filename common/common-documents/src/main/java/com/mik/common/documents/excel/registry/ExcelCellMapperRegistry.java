@@ -1,6 +1,6 @@
 package com.mik.common.documents.excel.registry;
 
-import com.mik.common.documents.excel.mapper.ExcelExportCellMapper;
+import com.mik.common.documents.excel.mapper.ExcelCellMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -10,11 +10,11 @@ import java.util.Map;
 @AllArgsConstructor
 public class ExcelCellMapperRegistry {
 
-    private final Map<Class<?>, ExcelExportCellMapper> cellMappers;
+    private final Map<Class<?>, ExcelCellMapper<?>> mappers;
 
     @SuppressWarnings("unchecked")
-    public <T> ExcelExportCellMapper<T> get(final Class<?> clazz) {
-        return (ExcelExportCellMapper<T>) cellMappers.get(clazz);
+    public <T> ExcelCellMapper<T> get(final Class<?> clazz) {
+        return (ExcelCellMapper<T>) mappers.get(clazz);
     }
 
 }

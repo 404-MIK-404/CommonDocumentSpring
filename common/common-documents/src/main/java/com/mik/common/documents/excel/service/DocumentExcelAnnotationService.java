@@ -2,6 +2,7 @@ package com.mik.common.documents.excel.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.mik.common.documents.excel.annotation.table.ExcelTable;
+import com.mik.common.documents.excel.annotation.table.ExcelTableTotal;
 import com.mik.common.documents.excel.factory.ExcelAnnotationContextFactory;
 import com.mik.common.documents.excel.model.column.ExcelColumnDefinition;
 import com.mik.common.documents.excel.model.column.ExcelGroupColumnDefinition;
@@ -31,19 +32,18 @@ public class DocumentExcelAnnotationService {
 
     private final ExcelAnnotationContextFactory factory;
 
-    public List<ExcelTableDefinition> buildExcelStructureDefinition(List<TableTypedList<?>> tables) {
+    public Map<String, ExcelTableDefinition> buildExcelStructureDefinition(List<TableTypedList<?>> tables) {
         Set<String> visited = new HashSet<>();
-        List<ExcelTableDefinition> definitions = new ArrayList<>();
+        Map<String, ExcelTableDefinition> definitions = new HashMap<>();
         for (TableTypedList<?> table : tables) {
             Class<?> clazzTable = table.type();
-            //DocumentReflectionUtils.getClassFromList(table);
             List<?> data = table.data();
             if (clazzTable == null) continue;
             ExcelTableDefinition tableDefinition = buildTableDefinition(visited, clazzTable, data);
             if (tableDefinition == null) continue;
             fillColumnDefinitions(clazzTable, tableDefinition);
             onProcessColumnDefinitionByTable(tableDefinition.getColumns(), tableDefinition.getData());
-            definitions.add(tableDefinition);
+            definitions.put(tableDefinition.getId(), tableDefinition);
         }
         return definitions;
     }
@@ -70,7 +70,7 @@ public class DocumentExcelAnnotationService {
                 Class<? extends Annotation> type = annotation.annotationType();
                 ExcelAnnotationProcessor<ColumnContext> processor = processors.get(type);
                 if (processor == null) continue;
-                ColumnContext context = factory.onCreateColumnContext(annotation,null, table.getData(), field);
+                ColumnContext context = factory.onCreateColumnContext(annotation,null, table.getData(), field, null);
                 processor.process(columns,context);
             }
         }
@@ -128,7 +128,7 @@ public class DocumentExcelAnnotationService {
                 Class<? extends Annotation> type = annotation.annotationType();
                 ExcelAnnotationProcessor<ColumnContext> processor = processors.get(type);
                 if (processor == null) continue;
-                ColumnContext context = factory.onCreateColumnContext(annotation,column, data, field);
+                ColumnContext context = factory.onCreateColumnContext(annotation,column, data, field, column.getPath());
                 processor.process(children,context);
             }
         }

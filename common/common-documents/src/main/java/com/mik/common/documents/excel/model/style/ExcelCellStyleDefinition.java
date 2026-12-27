@@ -17,10 +17,10 @@ public class ExcelCellStyleDefinition {
 
     private VerticalAlignment vertical;
 
-    private boolean bold;
+    private Boolean bold;
 
-    private boolean wrap;
+    private Boolean wrap;
 
-    private boolean isDecimal;
+    //private Boolean isDecimal;
 
 }

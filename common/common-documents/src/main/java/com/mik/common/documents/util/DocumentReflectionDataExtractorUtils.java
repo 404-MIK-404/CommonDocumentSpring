@@ -2,7 +2,10 @@ package com.mik.common.documents.util;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.NoArgsConstructor;
+import lombok.experimental.UtilityClass;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -10,7 +13,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
-@NoArgsConstructor(access = lombok.AccessLevel.PRIVATE)
+@UtilityClass
 public final class DocumentReflectionDataExtractorUtils {
 
     private static final ObjectMapper injector = new ObjectMapper();
@@ -60,6 +63,30 @@ public final class DocumentReflectionDataExtractorUtils {
                                          (JsonNode) injector.valueToTree(value))
                    .toList();
     }
+
+    public ArrayNode getArrayByGroupsByValue(Set<Map.Entry<String,JsonNode>> groups, String value) {
+        for (Map.Entry<String, JsonNode> group : groups) {
+            String key = group.getKey();
+            JsonNode node = group.getValue();
+            if (key.equalsIgnoreCase(value) && node.isArray()) {
+                return (ArrayNode) node;
+            }
+            if (node.isObject()) {
+                ArrayNode found = getArrayByGroupsByValue(node.properties(), value);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+
+
+    public JsonNode groupBy(List<JsonNode> nodes, List<String> fields) {
+        return groupBy(nodes, fields, 0);
+    }
+
 
     public static Set<String> getKeysDataByPath(List<JsonNode> data, String path) {
         String[] parts = path.split("\\.");
@@ -117,5 +144,26 @@ public final class DocumentReflectionDataExtractorUtils {
         }
         return current;
     }
+
+    private JsonNode groupBy(List<JsonNode> nodes, List<String> fields, int level) {
+        if (level == fields.size()) {
+            ArrayNode leaf = injector.createArrayNode();
+            leaf.addAll(nodes);
+            return leaf;
+        }
+        String field = fields.get(level);
+        Map<String, List<JsonNode>> grouped = nodes.stream()
+                .collect(Collectors.groupingBy(
+                        n -> n.path(field).asText(),
+                        LinkedHashMap::new,
+                        Collectors.toList()));
+
+        ObjectNode obj = injector.createObjectNode();
+        grouped.forEach((key, items) ->
+                obj.set(key, groupBy(items, fields, level + 1))
+        );
+        return obj;
+    }
+
 
 }
